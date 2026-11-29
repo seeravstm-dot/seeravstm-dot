@@ -6,6 +6,7 @@ forty, a payment notification delivered four times, a model provider that goes
 down mid-request.
 
 Available for freelance and contract work.
+**[Telegram @undkkk](https://t.me/undkkk)** ·
 **[Portfolio page](https://seeravstm-dot.github.io/portfolio/)** — the same
 projects plus the client work, with the numbers.
 
@@ -71,6 +72,9 @@ Docker Compose · Nginx · Prometheus · n8n
 
 ### Contact
 
-Written contact preferred. Issues on any of the repositories above reach me.
-There is more detail, including client work under NDA, on the
-[portfolio page](https://seeravstm-dot.github.io/portfolio/).
+**Telegram: [@undkkk](https://t.me/undkkk)** — the fastest way to reach me.
+An issue on any repository above works too.
+
+Written contact preferred: a brief is easier to discuss in text, and
+everything stays on the record. There is more detail, including client work
+under NDA, on the [portfolio page](https://seeravstm-dot.github.io/portfolio/).
