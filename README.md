@@ -6,10 +6,12 @@ forty, a payment notification delivered four times, a model provider that goes
 down mid-request.
 
 Available for freelance and contract work.
+**[Portfolio page](https://seeravstm-dot.github.io/portfolio/)** — the same
+projects plus the client work, with the numbers.
 
 ---
 
-### Three repositories, each runnable in one command
+### Four repositories, each runnable in one command
 
 Every one of these starts with `docker compose up` and needs no API key, no
 account and no access to anyone else's site. The demo runs offline and prints
@@ -40,6 +42,16 @@ before it runs.
 - **[`app/security/sql_guard.py`](https://github.com/seeravstm-dot/fastapi-analytics-api/blob/main/app/security/sql_guard.py)** — and the module is explicit that it is the *second* line of defence, not the first. It catches `WITH x AS (DELETE FROM orders RETURNING *) SELECT * FROM x`, which is valid PostgreSQL and a real way past a check that reads only the first word.
 - **[`app/providers/fallback.py`](https://github.com/seeravstm-dot/fastapi-analytics-api/blob/main/app/providers/fallback.py)** — a timeout is retried, a rejected key is not, and the circuit breaker cannot deadlock the service: if every breaker is open, every provider is tried anyway.
 
+#### [devops-agent](https://github.com/seeravstm-dot/devops-agent) · 154 tests
+
+A watchdog that notices a Docker stack is broken, works out why, fixes it, and
+then checks whether the fix worked. The interesting question is not how to make
+a model suggest `docker restart` — it is what happens when it suggests
+something else.
+
+- **[`agent/actions.py`](https://github.com/seeravstm-dot/devops-agent/blob/main/agent/actions.py)** — the model picks a *name from a fixed list* and never supplies a command, so there is nothing to sanitise. Actions are pre-built argument vectors, `shell=False`, and parameters must match an allowlist exactly: `container="web; rm -rf /"` is rejected, not escaped. 24 hostile inputs in the tests, zero commands executed each time.
+- **[`agent/runner.py`](https://github.com/seeravstm-dot/devops-agent/blob/main/agent/runner.py)** — it probes again after acting, because `docker exec` exiting 0 is not recovery. After three failed attempts on one incident it stops acting: a restart loop turns a degraded service into a dead one.
+
 ---
 
 ### What I build
@@ -60,3 +72,5 @@ Docker Compose · Nginx · Prometheus · n8n
 ### Contact
 
 Written contact preferred. Issues on any of the repositories above reach me.
+There is more detail, including client work under NDA, on the
+[portfolio page](https://seeravstm-dot.github.io/portfolio/).
