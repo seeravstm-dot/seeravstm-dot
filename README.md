@@ -12,7 +12,7 @@ projects plus the client work, with the numbers.
 
 ---
 
-### Four repositories, each runnable in one command
+### Five repositories, each runnable in one command
 
 Every one of these starts with `docker compose up` and needs no API key, no
 account and no access to anyone else's site. The demo runs offline and prints
@@ -52,6 +52,16 @@ something else.
 
 - **[`agent/actions.py`](https://github.com/seeravstm-dot/devops-agent/blob/main/agent/actions.py)** — the model picks a *name from a fixed list* and never supplies a command, so there is nothing to sanitise. Actions are pre-built argument vectors, `shell=False`, and parameters must match an allowlist exactly: `container="web; rm -rf /"` is rejected, not escaped. 24 hostile inputs in the tests, zero commands executed each time.
 - **[`agent/runner.py`](https://github.com/seeravstm-dot/devops-agent/blob/main/agent/runner.py)** — it probes again after acting, because `docker exec` exiting 0 is not recovery. After three failed attempts on one incident it stops acting: a restart loop turns a degraded service into a dead one.
+
+#### [seatqueue](https://github.com/seeravstm-dot/seatqueue) · 7 tests · no dependencies
+
+Booking with a waitlist. A seat, the promotion it causes when someone cancels,
+and the events announcing both are written in one transaction or not at all —
+and a command that arrives twice does its work once. Standard library only.
+
+- **[`seatqueue.py`](https://github.com/seeravstm-dot/seatqueue/blob/main/seatqueue.py)** — a run over 120 classes: 30 000 bookings, 4 200 replays, 1 200 cancellations. Exactly 2 400 seats taken, 20 per class and not one extra, with cancellations and promotions matching one for one. The benchmark asserts all of it, plus `PRAGMA integrity_check`, and fails loudly if anything slips.
+- **190 s → 9–13 s.** The queries were never the problem: 35 400 commands each opened their own connection and every commit fsynced. Pooled per thread, `synchronous=NORMAL` in WAL — a durability trade-off, so it is a parameter rather than a decision made for you.
+- The CI matrix includes `windows-latest` because all three bugs found here only appear where an open file cannot be deleted. Linux alone would have found none of them.
 
 ---
 
