@@ -1,6 +1,6 @@
 ## Matvei Karyakin
 
-Backend and automation, Python and Go. The work I take on is usually the part
+Backend and automation, Python and Go, with Rust where the work has to be fast. The part
 of a system that has to survive something: a crawl that gets killed at hour
 forty, a payment notification delivered four times, a model provider that goes
 down mid-request.
@@ -19,10 +19,13 @@ projects plus the client work, with the numbers.
 | **[Change orders](https://seeravstm-dot.github.io/portfolio/demo/scopeproof.html)** | executed work against the approved scope, disputed items priced at nothing |
 | **[Billing](https://seeravstm-dot.github.io/portfolio/demo/usageledger.html)** | metering events against the invoice lines they should have produced |
 | **[Lot genealogy](https://seeravstm-dot.github.io/portfolio/demo/lotlens.html)** | a suspect component lot against the finished units it reached |
+| **[Scan diff](https://seeravstm-dot.github.io/portfolio/demo/voxeldelta.html)** | two 3D scans of a room against each other, computed in front of you |
 
-Static pages that open in the browser. Synthetic data, produced by the code below.
+The first three are static pages; the last one runs a Rust engine in your own
+browser through WebAssembly and never sends anything anywhere. Synthetic data,
+produced by the code below.
 
-### Nine repositories · 632 tests · green on Linux and Windows
+### Ten repositories · 638 tests · green on Linux and Windows
 
 | repository | tests | what it survives |
 |---|---|---|
@@ -35,10 +38,12 @@ Static pages that open in the browser. Synthetic data, produced by the code belo
 | [scopeproof](https://github.com/seeravstm-dot/scopeproof) | 13 | two versions of the same field record |
 | [usageledger](https://github.com/seeravstm-dot/usageledger) | 16 | an invoice line redelivered thirty thousand times |
 | [lotlens](https://github.com/seeravstm-dot/lotlens) | 13 | a unit the suspect lot reaches by two different paths |
+| [voxel-delta](https://github.com/seeravstm-dot/voxel-delta) | 6 | a 40 KB binary nobody can read by eye |
 
 Every one runs with a single command: `docker compose up` where services are
-needed, plain `python -m ...` where the standard library is enough — five of
-the nine have no third-party dependency at all. No API key, no account, no
+needed, plain `python -m ...` where the standard library is enough, and one
+that is just an HTML file you open — six of the ten have no third-party
+dependency at all. No API key, no account, no
 access to anyone else's site. The demo runs offline and prints what it did,
 and the benchmarks check their own numbers against a separate calculation and
 fail loudly when they disagree.
@@ -126,6 +131,16 @@ finished units it could have reached.
 - **400 000 units, 407 144 nodes, 409 000 edges.** 18 200 confirmed with 3 640 already shipped, 14 300 needing their lineage checked, 367 500 with no observed link. A mismatch against the closed-form oracle aborts the run.
 - "No link observed" is stated as a property of the snapshot rather than permission to ship, in the report as well as the README.
 
+
+#### [voxel-delta](https://github.com/seeravstm-dot/voxel-delta) · Rust + WebAssembly · no dependencies
+
+Two co-registered 3D scans of a room in, a map of what appeared and what
+vanished out — in a single HTML file you open from disk.
+
+- **The embedded binary is checkable.** `viewer.html` carries 39 758 bytes of WebAssembly as base64, which no reviewer can read. So CI rebuilds the module from [`src/lib.rs`](https://github.com/seeravstm-dot/voxel-delta/blob/main/src/lib.rs) on every push, regenerates the bundle and **fails on a single differing byte**, printing both hashes. Shipping a blob and asking to be trusted is the normal thing here; this is the alternative.
+- **It cannot phone home, and that is verifiable.** The module declares **zero imports**, so it can reach nothing beyond the memory handed to it, and exports exactly three functions. The page adds `connect-src 'none'`, and the browser test asserts the whole run issued 0 HTTP requests. Scans are read through the File API and stay on the machine.
+- **2 000 000 points, 20 000 removed and 20 000 added.** The expected figure comes from the generator's parameters independently of the engine, and a mismatch aborts the run. 0.59 s native, 0.98 s in WebAssembly, 1.39 s on a second slower machine with identical counts.
+
 ---
 
 ### What I build
@@ -140,8 +155,8 @@ finished units it could have reached.
 
 ### Stack
 
-Python · Go · FastAPI · Gin · PostgreSQL · SQLite · Redis · Playwright ·
-Docker Compose · Nginx · Prometheus · n8n
+Python · Go · Rust · WebAssembly · FastAPI · Gin · PostgreSQL · SQLite ·
+Redis · Playwright · Docker Compose · Nginx · Prometheus · n8n
 
 ### Contact
 
