@@ -1,4 +1,4 @@
-## Matvey Karyakin
+## Matvei Karyakin
 
 Backend and automation, Python and Go. The work I take on is usually the part
 of a system that has to survive something: a crawl that gets killed at hour
