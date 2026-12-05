@@ -12,7 +12,7 @@ projects plus the client work, with the numbers.
 
 ---
 
-### Five repositories, each runnable in one command
+### Six repositories, each runnable in one command
 
 Every one of these starts with `docker compose up` and needs no API key, no
 account and no access to anyone else's site. The demo runs offline and prints
@@ -62,6 +62,16 @@ and a command that arrives twice does its work once. Standard library only.
 - **[`seatqueue.py`](https://github.com/seeravstm-dot/seatqueue/blob/main/seatqueue.py)** — a run over 120 classes: 30 000 bookings, 4 200 replays, 1 200 cancellations. Exactly 2 400 seats taken, 20 per class and not one extra, with cancellations and promotions matching one for one. The benchmark asserts all of it, plus `PRAGMA integrity_check`, and fails loudly if anything slips.
 - **190 s → 9–13 s.** The queries were never the problem: 35 400 commands each opened their own connection and every commit fsynced. Pooled per thread, `synchronous=NORMAL` in WAL — a durability trade-off, so it is a parameter rather than a decision made for you.
 - The CI matrix includes `windows-latest` because all three bugs found here only appear where an open file cannot be deleted. Linux alone would have found none of them.
+
+#### [dispatchmesh](https://github.com/seeravstm-dot/dispatchmesh) · 14 tests · no dependencies
+
+Shipment reconciliation across CRM, warehouse and carrier feeds — the cases
+where the CRM cancelled an order the carrier then delivered, and what each
+status actually rests on.
+
+- **[`dispatchmesh/store.py`](https://github.com/seeravstm-dot/dispatchmesh/blob/main/dispatchmesh/store.py)** — the event journal is the record and the state is derived from it, so the projection can be thrown away and rebuilt. A replay with the same payload is a duplicate; reusing an id with different content goes to quarantine rather than overwriting what is known. Heads only move forward, so a late event cannot drag a shipment backwards.
+- **500 000 shipments, 2 000 000 events.** 1 025 000 replays created nothing, 500 conflicts quarantined, audit clean across all 8 shards — asserted by the benchmark itself. Two recorded runs on different hardware, 46 s and 141 s: identical counts, and the spread is the disk.
+- A test opens a write transaction in a child process and kills it with `os._exit`. Committed state has to survive and the in-flight write has to vanish; the whole design rests on that, so it is tested rather than assumed.
 
 ---
 
