@@ -20,12 +20,14 @@ projects plus the client work, with the numbers.
 | **[Billing](https://seeravstm-dot.github.io/portfolio/demo/usageledger.html)** | metering events against the invoice lines they should have produced |
 | **[Lot genealogy](https://seeravstm-dot.github.io/portfolio/demo/lotlens.html)** | a suspect component lot against the finished units it reached |
 | **[Scan diff](https://seeravstm-dot.github.io/portfolio/demo/voxeldelta.html)** | two 3D scans of a room against each other, computed in front of you |
+| **[Power cap](https://seeravstm-dot.github.io/portfolio/demo/factory-power-planner.html)** | a factory shift against the kilowatts it is allowed to draw — move the cap and watch orders fall out |
 
-The first three are static pages; the last one runs a Rust engine in your own
-browser through WebAssembly and never sends anything anywhere. Synthetic data,
+The first three are static pages and the fourth is a slider over 37
+precomputed schedules; the scan diff runs a Rust engine in your own browser
+through WebAssembly and never sends anything anywhere. Synthetic data,
 produced by the code below.
 
-### Ten repositories · 638 tests · green on Linux and Windows
+### Eleven repositories · 661 tests · green on Linux and Windows
 
 | repository | tests | what it survives |
 |---|---|---|
@@ -39,10 +41,11 @@ produced by the code below.
 | [usageledger](https://github.com/seeravstm-dot/usageledger) | 16 | an invoice line redelivered thirty thousand times |
 | [lotlens](https://github.com/seeravstm-dot/lotlens) | 13 | a unit the suspect lot reaches by two different paths |
 | [voxel-delta](https://github.com/seeravstm-dot/voxel-delta) | 6 | a 40 KB binary nobody can read by eye |
+| [factory-power-planner](https://github.com/seeravstm-dot/factory-power-planner) | 23 | the power cap dropping while the shift is already running |
 
 Every one runs with a single command: `docker compose up` where services are
 needed, plain `python -m ...` where the standard library is enough, and one
-that is just an HTML file you open — six of the ten have no third-party
+that is just an HTML file you open — six of the eleven have no third-party
 dependency at all. No API key, no account, no
 access to anyone else's site. The demo runs offline and prints what it did,
 and the benchmarks check their own numbers against a separate calculation and
@@ -141,6 +144,16 @@ vanished out — in a single HTML file you open from disk.
 - **It cannot phone home, and that is verifiable.** The module declares **zero imports**, so it can reach nothing beyond the memory handed to it, and exports exactly three functions. The page adds `connect-src 'none'`, and the browser test asserts the whole run issued 0 HTTP requests. Scans are read through the File API and stay on the machine.
 - **2 000 000 points, 20 000 removed and 20 000 added.** The expected figure comes from the generator's parameters independently of the engine, and a mismatch aborts the run. 0.59 s native, 0.98 s in WebAssembly, 1.39 s on a second slower machine with identical counts.
 
+#### [factory-power-planner](https://github.com/seeravstm-dot/factory-power-planner) · 23 tests
+
+A shift that has to fit under a power cap. Orders compete for machines and for
+the same kilowatts, and the cap can drop while the shift is already running.
+**[Move the cap yourself](https://seeravstm-dot.github.io/portfolio/demo/factory-power-planner.html)** — 37 precomputed schedules, no server.
+
+- **[`powerplan/model.py`](https://github.com/seeravstm-dot/factory-power-planner/blob/main/powerplan/model.py)** — the verifier is a separate function from the solver and re-derives everything: precedence, machine overlap, maintenance windows, deadlines, operations already under way, and the load in every half-hour slot. `solve()` raises rather than return a plan the verifier rejects, so a solver bug shows up as a crash instead of as a schedule someone works to.
+- **5 of 8 orders → 6 of 8, peak 108 kW under a 110 kW cap, no slot over.** The comparison is against a greedy planner under the same constraints, not a strawman. Drop the cap to 20 kW and the background load alone exceeds it: the demo says there is no plan and names the slot, instead of showing a plausible one.
+- **The README's numbers are a CI gate.** Two cases are solved to a proven optimum and have to come out identical anywhere; the other three stop on a three-second wall clock, so only their status, baseline and zero-violation count are fixed. `tooling/check-claims.py` re-derives all of it on Linux and Windows. Two full runs on different hardware are committed and one case disagrees between them — which is the reason for saying out loud which ones can't be pinned.
+
 ---
 
 ### What I build
@@ -152,11 +165,12 @@ vanished out — in a single HTML file you open from disk.
 | **Backend services** | FastAPI and Go/Gin, PostgreSQL, Redis, Docker Compose, metrics |
 | **Workflow automation** | self-hosted n8n and Make, multi-channel publishing, human-in-the-loop approval |
 | **Document processing** | OCR pipelines with deterministic verification, not model guesses |
+| **Scheduling and optimisation** | shift, route and resource plans under hard constraints, with a separate check that the plan is actually valid |
 
 ### Stack
 
 Python · Go · Rust · WebAssembly · FastAPI · Gin · PostgreSQL · SQLite ·
-Redis · Playwright · Docker Compose · Nginx · Prometheus · n8n
+Redis · OR-Tools CP-SAT · Playwright · Docker Compose · Nginx · Prometheus · n8n
 
 ### Contact
 
