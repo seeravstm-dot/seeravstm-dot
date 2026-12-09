@@ -27,7 +27,7 @@ precomputed schedules; the scan diff runs a Rust engine in your own browser
 through WebAssembly and never sends anything anywhere. Synthetic data,
 produced by the code below.
 
-### Eleven repositories · 661 tests · green on Linux and Windows
+### Twelve repositories · 728 tests · green on Linux and Windows
 
 | repository | tests | what it survives |
 |---|---|---|
@@ -42,10 +42,11 @@ produced by the code below.
 | [lotlens](https://github.com/seeravstm-dot/lotlens) | 13 | a unit the suspect lot reaches by two different paths |
 | [voxel-delta](https://github.com/seeravstm-dot/voxel-delta) | 6 | a 40 KB binary nobody can read by eye |
 | [factory-power-planner](https://github.com/seeravstm-dot/factory-power-planner) | 23 | the power cap dropping while the shift is already running |
+| [unstick](https://github.com/seeravstm-dot/unstick) | 67 | three operating systems that each hide a different half of the answer |
 
 Every one runs with a single command: `docker compose up` where services are
 needed, plain `python -m ...` where the standard library is enough, and one
-that is just an HTML file you open — six of the eleven have no third-party
+that is just an HTML file you open — six of the twelve have no third-party
 dependency at all. No API key, no account, no
 access to anyone else's site. The demo runs offline and prints what it did,
 and the benchmarks check their own numbers against a separate calculation and
@@ -153,6 +154,17 @@ the same kilowatts, and the cap can drop while the shift is already running.
 - **[`powerplan/model.py`](https://github.com/seeravstm-dot/factory-power-planner/blob/main/powerplan/model.py)** — the verifier is a separate function from the solver and re-derives everything: precedence, machine overlap, maintenance windows, deadlines, operations already under way, and the load in every half-hour slot. `solve()` raises rather than return a plan the verifier rejects, so a solver bug shows up as a crash instead of as a schedule someone works to.
 - **5 of 8 orders → 6 of 8, peak 108 kW under a 110 kW cap, no slot over.** The comparison is against a greedy planner under the same constraints, not a strawman. Drop the cap to 20 kW and the background load alone exceeds it: the demo says there is no plan and names the slot, instead of showing a plausible one.
 - **The README's numbers are a CI gate.** Two cases are solved to a proven optimum and have to come out identical anywhere; the other three stop on a three-second wall clock, so only their status, baseline and zero-violation count are fixed. `tooling/check-claims.py` re-derives all of it on Linux and Windows. Two full runs on different hardware are committed and one case disagrees between them — which is the reason for saying out loud which ones can't be pinned.
+
+#### [unstick](https://github.com/seeravstm-dot/unstick) · 67 tests · a CLI you install
+
+The odd one out: a tool rather than a case study. *The action can't be
+completed because the file is open in another program* — and the system will
+not say which one. `unstick report.xlsx` says which one, and `--kill` takes it
+back. Same command for a port that is already in use.
+
+- **[`unstick/core.py`](https://github.com/seeravstm-dot/unstick/blob/main/src/unstick/core.py)** — three operating systems hide a different half of this. Linux names another user's open files only to root, macOS hides socket owners the same way, and Windows cannot enumerate every handle without a driver. So the scan reports **how many processes it could not inspect**, because an empty result and a definite "nothing" are not the same answer, and a tool that prints neither leaves you guessing.
+- A shell left sitting inside a folder is enough to stop Windows renaming it, and no error message says so. Working directories are checked alongside open handles, and each hold is labelled — open file, working directory, listening socket, live connection — so a server is distinguishable from a client.
+- **67 tests, none of them mocks.** Each starts a real process that opens a real file or binds a real socket, then asks the tool to find it. That caught what one machine could not: a virtualenv's `python.exe` on Windows is a launcher, so the process holding the socket is not the one `Popen` hands back. CI runs the suite on Windows, macOS and Linux against Python 3.11, 3.12 and 3.13.
 
 ---
 
